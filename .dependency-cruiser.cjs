@@ -43,6 +43,9 @@ module.exports = {
     },
   ],
   options: {
+    // Não use options.exclude com node_modules: ele apaga as arestas para pacotes e
+    // desliga G4 (@prisma/client), G6 (express/multer) e G7 (openai) sem nenhum aviso.
+    // doNotFollow basta para não entrar nos pacotes. Mexeu aqui? Rode o kit-gates.
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
     combinedDependencies: false,

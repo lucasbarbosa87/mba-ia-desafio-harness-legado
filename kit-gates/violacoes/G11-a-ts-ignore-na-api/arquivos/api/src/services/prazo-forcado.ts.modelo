@@ -1,0 +1,4 @@
+export function prazoForcado(): number {
+  // @ts-ignore
+  return 'amanhã'
+}

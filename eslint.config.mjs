@@ -12,6 +12,9 @@ const processEnv = [
   "VariableDeclarator[init.name='process'] > ObjectPattern > Property[key.name='env']",
   "VariableDeclarator[init.name='process'] > ObjectPattern > Property[key.value='env']",
   "ImportDeclaration[source.value=/^(node:)?process$/] > ImportSpecifier[imported.name='env']",
+  // apelidos: const p = process; p.env
+  "VariableDeclarator[init.name='process']",
+  "AssignmentExpression[right.name='process']",
 ]
 
 // G5: acesso a import.meta.env fora de web/src/config/.
@@ -20,6 +23,8 @@ const importMetaEnv = [
   "MemberExpression[object.type='MetaProperty'][property.value='env']",
   "VariableDeclarator[init.type='MetaProperty'] > ObjectPattern > Property[key.name='env']",
   "VariableDeclarator[init.type='MetaProperty'] > ObjectPattern > Property[key.value='env']",
+  // apelidos: const m = import.meta; m.env
+  "VariableDeclarator[init.type='MetaProperty']",
 ]
 
 const ban = (selectors, message) => selectors.map((selector) => ({ selector, message }))

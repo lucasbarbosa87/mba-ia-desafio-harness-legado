@@ -127,6 +127,7 @@ async function main() {
   const copyEnv = {
     PORT: String(apiPort),
     DATABASE_URL: databaseUrl,
+    DATABASE_URL_TEST: `${databaseUrl}_test`,
     UPLOAD_DIR: UPLOADS_DIR,
     WEB_ORIGIN: webUrl,
   }

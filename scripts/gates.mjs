@@ -111,17 +111,19 @@ async function deadCode(pkg) {
   const { code, out } = await run([tool(pkg, 'node_modules/knip/bin/knip.js'), '--reporter', 'json', '--no-progress'], tool(pkg))
   const report = parseJson(out)
   const lines = []
+  const human = []
   for (const issue of report?.issues || []) {
     for (const [kind, items] of Object.entries(issue)) {
       if (!Array.isArray(items) || items.length === 0) continue
       for (const item of items) {
         const isDep = /dependencies$|^unlisted$|^binaries$/i.test(kind)
         lines.push(`G10 ${pkg}/${issue.file}${isDep ? ` ${item.name}` : ''}`)
+        human.push(`G10: ${pkg}/${issue.file} ${kind} sem uso: ${item.name}`)
       }
     }
   }
   if (!report && code !== 0) lines.push(`G10 ${pkg} (knip falhou sem relatório)`)
-  return { name: `knip ${pkg}`, out, lines }
+  return { name: `knip ${pkg}`, out: report ? human.join('\n') : out, lines }
 }
 
 function sourceFiles(dir) {

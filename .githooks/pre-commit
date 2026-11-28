@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pre-commit do Balcão: bloqueia o commit se os gates rápidos falharem.
+# G1 = tipos (tsc), G2/G5 = lint (eslint), G11/G12 = regras próprias (texto).
+# Ativado pelo "npm run up" (git config core.hooksPath .githooks).
+exec node scripts/gates.mjs G1 G2 G11 G12

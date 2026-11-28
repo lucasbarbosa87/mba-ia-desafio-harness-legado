@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import { TICKET_CATEGORIES, TICKET_PRIORITIES, TicketCategory, TicketPriority } from '../domain/ticket'
 
-export type Classification = {
+type Classification = {
   category: TicketCategory
   priority: TicketPriority
 }
@@ -10,6 +10,11 @@ type TicketInput = {
   title: string
   description: string
 }
+
+// Quem chama passa o modo (vem de api/src/config). Sem nada, usa o fake.
+export type AiOptions = { mode: string; apiKey?: string }
+
+const FAKE: AiOptions = { mode: 'fake' }
 
 const MODEL = 'gpt-4o-mini'
 
@@ -47,12 +52,12 @@ export function suggestReplyFake(input: { customerName: string; title: string })
   return `Olá, ${input.customerName}! Recebemos o seu chamado "${input.title}" e a nossa equipe já está analisando.`
 }
 
-function openaiClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+function openaiClient(options: AiOptions) {
+  return new OpenAI({ apiKey: options.apiKey })
 }
 
-async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> {
-  const completion = await openaiClient().chat.completions.create({
+async function classifyWithOpenAI(ticket: TicketInput, options: AiOptions): Promise<Classification> {
+  const completion = await openaiClient(options).chat.completions.create({
     model: MODEL,
     response_format: { type: 'json_object' },
     messages: [
@@ -72,16 +77,20 @@ async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> 
   return { category: data.category, priority: data.priority }
 }
 
-export async function classifyTicket(ticket: TicketInput): Promise<Classification> {
-  if (process.env.AI_MODE === 'openai') {
-    return classifyWithOpenAI(ticket)
+export async function classifyTicket(ticket: TicketInput, options: AiOptions = FAKE): Promise<Classification> {
+  if (options.mode === 'openai') {
+    return classifyWithOpenAI(ticket, options)
   }
   return classifyFake(ticket)
 }
 
-export async function suggestReply(input: { customerName: string; title: string; description: string }) {
-  if (process.env.AI_MODE === 'openai') {
-    const completion = await openaiClient().chat.completions.create({
+// Prompt unificado: era duplicado (e diferente) na rota de sugestão.
+export async function suggestReply(
+  input: { customerName: string; title: string; description: string },
+  options: AiOptions = FAKE,
+) {
+  if (options.mode === 'openai') {
+    const completion = await openaiClient(options).chat.completions.create({
       model: MODEL,
       messages: [
         { role: 'system', content: 'Você é um atendente de suporte educado. Escreva uma resposta curta em português.' },

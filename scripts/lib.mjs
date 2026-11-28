@@ -41,11 +41,13 @@ export function log(msg) {
 
 // Roda um comando até o fim, mostrando a saída. Falha = aborta a subida.
 export function sh(cmd, args, { cwd = ROOT, env = {}, quiet = false } = {}) {
-  const res = spawnSync(cmd, args, {
+  // No Windows o npm é um .cmd e só roda via shell; os argumentos daqui são fixos.
+  const viaShell = isWindows && cmd === 'npm'
+  const res = spawnSync(viaShell ? `${cmd} ${args.join(' ')}` : cmd, viaShell ? [] : args, {
     cwd,
     env: { ...process.env, ...env },
     stdio: quiet ? 'pipe' : 'inherit',
-    shell: isWindows && cmd === 'npm',
+    shell: viaShell,
     encoding: 'utf8',
   })
   if (res.status !== 0) {
